@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Node
+node_modules/
+dist/
+build/
+.eslintcache
+
+# Project Specific
+data/skgg.db
+outputs/
+*.log
+
+# Misc
+.DS_Store
+Thumbs.db
