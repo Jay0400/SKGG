@@ -1,6 +1,7 @@
 import streamlit as st
 import subprocess
 import os
+import sys
 import json
 import pandas as pd
 import streamlit.components.v1 as components
@@ -87,7 +88,7 @@ with st.sidebar:
     
     if st.button("🚀 Execute SKGG Pipeline"):
         # Construct the command
-        cmd = ["python", os.path.join(BASE_DIR, "main.py")]
+        cmd = [sys.executable, "-m", "backend.app.services.orchestrator"]
         if skip_llm:
             cmd.append("--skip-llm")
         if skip_data:
@@ -102,6 +103,7 @@ with st.sidebar:
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
+                cwd=BASE_DIR,
                 encoding="utf-8",
                 errors="replace"
             )

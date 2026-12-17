@@ -244,7 +244,7 @@ def llm_extraction(chunks: List[Dict], batch_size: int = 10) -> List[Dict]:
     # Load .env if present
     try:
         from dotenv import load_dotenv
-        load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
+        load_dotenv(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".env"))
     except ImportError:
         pass
 

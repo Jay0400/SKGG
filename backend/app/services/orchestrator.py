@@ -1,6 +1,6 @@
 """
-main.py
-=======
+orchestrator.py
+===============
 SKGG Pipeline Orchestrator
 
 Runs all 7 phases in sequence:
@@ -13,9 +13,9 @@ Runs all 7 phases in sequence:
   Phase 3b: Evaluation         (07_evaluation.py)
 
 Usage:
-    python main.py              # Full pipeline (requires OPENAI_API_KEY)
-    python main.py --skip-llm   # Full pipeline using rule-based fallback (no API key needed)
-    python main.py --skip-data  # Skip data generation (use existing data files)
+    python -m backend.app.services.orchestrator              # Full pipeline (requires OPENAI_API_KEY)
+    python -m backend.app.services.orchestrator --skip-llm   # Rule-based fallback (no API key needed)
+    python -m backend.app.services.orchestrator --skip-data  # Skip data generation (use existing data files)
 """
 
 import sys
@@ -111,7 +111,7 @@ def main():
     if not skip_data:
         section("PHASE 1 | Data Generation")
         t0 = time.time()
-        m01 = load_module("01_generate_data.py", "generate_data")
+        m01 = load_module("generate_data.py", "generate_data")
         m01.main()
         print(f"  {elapsed(t0)}")
     else:
@@ -120,42 +120,42 @@ def main():
     # ── Phase 2a: Chunking ────────────────────────────────────────────────────
     section("PHASE 2a | Chunking")
     t0 = time.time()
-    m02 = load_module("02_chunking.py", "chunking")
+    m02 = load_module("chunking.py", "chunking")
     chunks = m02.main(return_chunks=True)
     print(f"  {elapsed(t0)}")
 
     # ── Phase 2b: Semantic Reasoning ──────────────────────────────────────────
     section("PHASE 2b | Semantic Reasoning")
     t0 = time.time()
-    m03 = load_module("03_semantic_reasoning.py", "semantic_reasoning")
+    m03 = load_module("semantic_reasoning.py", "semantic_reasoning")
     concepts = m03.main(use_llm=not skip_llm, chunks=chunks)
     print(f"  {elapsed(t0)}")
 
     # ── Phase 2c: Cluster Synthesis ───────────────────────────────────────────
     section("PHASE 2c | Cluster Synthesis")
     t0 = time.time()
-    m04 = load_module("04_cluster_synthesis.py", "cluster_synthesis")
+    m04 = load_module("cluster_synthesis.py", "cluster_synthesis")
     clusters = m04.main(concepts=concepts)
     print(f"  {elapsed(t0)}")
 
     # ── Phase 2d: Graph Enrichment ────────────────────────────────────────────
     section("PHASE 2d | Graph Enrichment")
     t0 = time.time()
-    m05 = load_module("05_graph_enrichment.py", "graph_enrichment")
+    m05 = load_module("graph_enrichment.py", "graph_enrichment")
     G = m05.main(concepts=concepts, clusters=clusters)
     print(f"  {elapsed(t0)}")
 
     # ── Phase 3a: Visualization ───────────────────────────────────────────────
     section("PHASE 3a | Visualization")
     t0 = time.time()
-    m06 = load_module("06_visualization.py", "visualization")
+    m06 = load_module("visualization.py", "visualization")
     html_path, png_path = m06.main(G=G)
     print(f"  {elapsed(t0)}")
 
     # ── Phase 3b: Evaluation ──────────────────────────────────────────────────
     section("PHASE 3b | Evaluation & Metrics")
     t0 = time.time()
-    m07 = load_module("07_evaluation.py", "evaluation")
+    m07 = load_module("evaluation.py", "evaluation")
     metrics = m07.main(G=G)
     print(f"  {elapsed(t0)}")
 
@@ -176,7 +176,6 @@ def main():
         ("outputs/skg_visualization.png",  "Static graph image"),
         ("outputs/metrics_report.txt",     "SKG vs Keyword evaluation report"),
         ("outputs/metrics.json",           "Evaluation metrics (JSON)"),
-        ("scope_assumptions.md",           "Scope & Assumptions document"),
     ]
     for fname, desc in outputs:
         fpath = os.path.join(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")), fname)

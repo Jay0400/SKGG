@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import ForceGraph2D from 'react-force-graph-2d';
 
 // Map Python colors to CSS vars
@@ -15,7 +15,7 @@ export default function GraphExplorer() {
   const [graphData, setGraphData] = useState<any>({ nodes: [], links: [] });
   const [loading, setLoading] = useState(true);
   const [confidenceThreshold, setConfidenceThreshold] = useState<number>(0.85);
-  const fgRef = useRef<any>();
+  const fgRef = useRef<any>(null);
 
   useEffect(() => {
     fetch('http://127.0.0.1:8000/api/graph')

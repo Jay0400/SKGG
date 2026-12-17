@@ -81,7 +81,7 @@ def _embed_openai(texts: List[str]) -> np.ndarray:
     try:
         from openai import OpenAI
         from dotenv import load_dotenv
-        load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
+        load_dotenv(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".env"))
     except ImportError:
         raise RuntimeError("openai or dotenv not installed")
 
